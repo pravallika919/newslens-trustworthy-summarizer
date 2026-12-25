@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>NewsLens AI</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="head">
+      <h1>NewsLens AI</h1>
+      <p class="tagline">Summaries with source sentences, checked by real models.</p>
+    </header>
+
+    <section class="card">
+      <label class="label" for="article">Paste a news article</label>
+      <textarea id="article" rows="8" placeholder="Paste the full article text here..."></textarea>
+
+      <div class="row">
+        <select id="sample" aria-label="Pick a sample article">
+          <option value="">Pick a sample article</option>
+        </select>
+      </div>
+
+      <button id="check" type="button">Check this article</button>
+      <p id="status" class="status" hidden></p>
+    </section>
+
+    <section id="result" hidden></section>
+
+    <footer class="foot">
+      <p>GITAM capstone project · S. Pravallika, P. Nishanth, V. Sampath</p>
+      <p>Guided by Mr. Gunti Spandan</p>
+      <p id="models" class="models"></p>
+    </footer>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
