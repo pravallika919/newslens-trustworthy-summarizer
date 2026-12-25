@@ -1,0 +1,8 @@
+# NewsLens AI - Python packages
+# Tested with Python 3.12 and these major versions.
+fastapi>=0.110
+uvicorn[standard]>=0.27
+torch>=2.0
+transformers>=5.0,<6
+sentence-transformers>=6.0,<7
+numpy>=1.24

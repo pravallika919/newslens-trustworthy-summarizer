@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Model files and caches
+*.bin
+*.safetensors
+*.pt
+*.pth
+.cache/
+.huggingface/
+transformers_cache/
+models_cache/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
