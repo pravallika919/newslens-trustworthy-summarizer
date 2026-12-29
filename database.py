@@ -95,6 +95,24 @@ def list_for(client_id: str, limit: int = 50) -> list[dict]:
     return [dict(row) for row in rows]
 
 
+def attach_factcheck(client_id: str, record_id: str, fact_check: dict) -> bool:
+    """Add the external fact check to an already saved analysis."""
+    with _connect() as connection:
+        row = connection.execute(
+            "SELECT payload FROM summaries WHERE client_id = ? AND id = ?",
+            (client_id, record_id),
+        ).fetchone()
+        if row is None:
+            return False
+        payload = json.loads(row["payload"])
+        payload["fact_check"] = fact_check
+        connection.execute(
+            "UPDATE summaries SET payload = ? WHERE client_id = ? AND id = ?",
+            (json.dumps(payload, ensure_ascii=False), client_id, record_id),
+        )
+    return True
+
+
 def get(client_id: str, record_id: str) -> dict | None:
     with _connect() as connection:
         row = connection.execute(

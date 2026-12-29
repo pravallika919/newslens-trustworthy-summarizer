@@ -64,17 +64,17 @@ def get_nli_model():
     return CrossEncoder(config.NLI_MODEL, device="cpu")
 
 
-def summarize(text: str) -> str:
+def summarize(text: str, max_tokens: int | None = None) -> str:
     """Make one short summary of the article with the BART model."""
     tokenizer, model = get_summarizer()
 
-    # BART reads at most 1024 tokens. Longer articles are cut to that limit.
+    # BART reads at most 1024 tokens. The caller must split longer text first.
     inputs = tokenizer(text, return_tensors="pt", truncation=True, max_length=1024)
     with torch.no_grad():  # we only infer, so no gradients are needed
         output = model.generate(
             **inputs,
-            max_length=config.SUMMARY_MAX_TOKENS,
-            min_length=config.SUMMARY_MIN_TOKENS,
+            max_length=max_tokens or config.SUMMARY_MAX_TOKENS,
+            min_length=min(config.SUMMARY_MIN_TOKENS, (max_tokens or config.SUMMARY_MAX_TOKENS) - 10),
             num_beams=4,          # beam search gives a more stable summary
             do_sample=False,      # deterministic output, no random sampling
         )
