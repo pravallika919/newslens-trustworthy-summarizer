@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>NewsLens — check a summary against its article</title>
-  <meta name="description" content="Upload a news article. Get a summary, the exact source sentences and a claim-by-claim check." />
+  <title>NewsLens — summary accuracy and news fact check</title>
+  <meta name="description" content="Upload a news article. Get a summary linked to its source sentences, and a separate check of the article's facts against independent sources." />
   <meta name="theme-color" content="#123B33" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/static/icons/logo.svg" />
@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NewsLens" />
-  <link rel="stylesheet" href="/static/style.css?v=2" />
+  <link rel="stylesheet" href="/static/style.css?v=3" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -33,7 +33,7 @@
       <nav class="tabs" aria-label="Main">
         <button class="tab is-on" data-view="analyze" type="button">Analyze</button>
         <button class="tab" data-view="history" type="button">History</button>
-        <button class="tab" data-view="method" type="button">Method</button>
+        <button class="tab" data-view="about" type="button">About</button>
       </nav>
     </div>
   </header>
@@ -42,8 +42,8 @@
     <!-- ============ ANALYZE ============ -->
     <section id="view-analyze" class="view">
       <div class="intro">
-        <h1>Check a summary against the article it came from.</h1>
-        <p>NewsLens writes a short summary, then finds the exact sentences that back each statement and checks them with a natural-language-inference model. It checks the summary against your article. It does not check whether the news itself is true.</p>
+        <h1>Check a summary, then check the news.</h1>
+        <p>NewsLens writes a short summary and links each summary statement to the exact article sentences. Then it checks the article's own factual claims against independent outside sources. These are two separate checks, with two separate results.</p>
       </div>
 
       <div class="layout">
@@ -119,7 +119,7 @@
           <section id="empty" class="panel empty">
             <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="26" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 15h14M14 21h14M14 27h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="34" cy="33" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M38.5 37.5 43 42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             <h2>No analysis yet</h2>
-            <p>Upload a document or paste text, then select <strong>Summarize and check</strong>. Each summary statement will appear with its source sentences and a clear verdict.</p>
+            <p>Upload a document or paste text, then select <strong>Summarize and check</strong>. You will get two results: summary accuracy against your article, and a separate check of the article's facts against outside sources.</p>
           </section>
           <section id="result" class="result" hidden aria-live="polite"></section>
         </div>
@@ -143,52 +143,87 @@
       </div>
     </section>
 
-    <!-- ============ METHOD ============ -->
-    <section id="view-method" class="view" hidden>
+    <!-- ============ ABOUT ============ -->
+    <section id="view-about" class="view" hidden>
       <div class="intro narrow">
-        <h1>How the check works</h1>
-        <p>Every verdict and number on this page comes from three models that run on the server. Nothing is simulated.</p>
+        <h1>About NewsLens</h1>
+        <p>NewsLens is a trustworthy news summarization system. It makes a short summary, shows the exact article sentences behind each summary point, and checks the article's own facts against independent sources.</p>
       </div>
 
-      <div class="method-grid">
+      <div class="about-grid">
         <article class="panel">
-          <h2>1 · Read the article</h2>
-          <p>Text is taken from the PDF, DOCX or TXT file, or from the pasted text. Extra spaces, links and citation marks are removed. The article is split into numbered sentences: S1, S2, S3…</p>
+          <h2>What is this application?</h2>
+          <p>NewsLens reads a news article from a PDF, DOCX or TXT file, or from text that you paste. It writes a short summary, links every summary statement to the article sentences that support or contradict it, and gives a summary trust score. A second, separate stage checks the factual claims in the original article against independent outside sources, and shows the sources it used.</p>
         </article>
+
         <article class="panel">
-          <h2>2 · Write the summary</h2>
-          <p>BART (distilbart-cnn-12-6) writes an abstractive summary, not a copy of article sentences. Each summary sentence becomes one claim: C1, C2, C3…</p>
+          <h2>Why is it important?</h2>
+          <p>People read a lot of news in a short time. A summary helps, but a summary can drop an important fact or add one that the article never said. Readers also need to know whether the article itself is reliable. NewsLens shows its evidence, so a reader can check the writing and the facts before accepting them.</p>
         </article>
+
         <article class="panel">
-          <h2>3 · Find the evidence</h2>
-          <p>SBERT (all-MiniLM-L6-v2) turns the claim and every article sentence into vectors. The three most similar sentences are kept as candidates. Only real article sentences are shown. No sentence is invented.</p>
+          <h2>Problem addressed</h2>
+          <p>Research on news summarization shows four common problems. Summaries can contain claims that the article does not support. Similarity scores are often treated as if they prove a fact. Verification tools usually give one overall verdict and hide how they reached it. And repeated reports are often counted as if they were independent confirmation. NewsLens addresses each problem with a visible, step-by-step result.</p>
         </article>
+
         <article class="panel">
-          <h2>4 · Check each claim</h2>
-          <p>An NLI model (nli-deberta-v3-small) reads each pair of (article sentence, claim). It labels the pair supported, contradicted or neutral. A label counts only when the model is at least 50% sure.</p>
+          <h2>Project objectives</h2>
+          <ol class="objectives">
+            <li>To generate summaries with less unsupported or missing information.</li>
+            <li>To clearly link each summary point with the relevant original source sentence.</li>
+            <li>To check the correctness of the summary using the source sentences and provide a trust score.</li>
+          </ol>
         </article>
+
         <article class="panel wide">
-          <h2>5 · Trust score</h2>
-          <p>One formula, shown in full, applied to the claim results:</p>
-          <pre class="formula">score = 70 × (supported claims ÷ all claims)
-      + 30 × (claims with a matching sentence ÷ all claims)
-      − 15 × (claims with the verdict "contradicted")
-clamped to 0–100</pre>
-          <p>The score always appears with its written reasons, so you can see where the points came from. A claim is "contradicted" only when no sentence supports it and one sentence says the opposite.</p>
-        </article>
-        <article class="panel wide">
-          <h2>What this check does and does not do</h2>
-          <p><strong>It does:</strong> check whether the summary is consistent with the article you supplied. It shows the sentence that supports or contradicts each statement.</p>
-          <p><strong>It does not:</strong> check whether the article is true. If the article itself is wrong, the summary can match it and still score high. Use the source sentences to judge the article, not only the summary.</p>
-        </article>
-        <article class="panel wide">
-          <h2>Known limits</h2>
-          <ul class="limits">
-            <li>A fact split over two sentences can be labelled neutral, so a true statement can appear unsupported.</li>
-            <li>A small NLI model can misread unusual wording.</li>
-            <li>Long articles are cut at the summarizer's input limit.</li>
-            <li>The trust score is a project formula, not a published standard.</li>
+          <h2>Key features</h2>
+          <ul class="feature-list">
+            <li><strong>AI-powered news summarization</strong> — a concise summary of a long article.</li>
+            <li><strong>Claim-level summary verification</strong> — each summary statement is checked on its own.</li>
+            <li><strong>Original source sentence evidence</strong> — numbered sentences (S1, S2, …) from your article.</li>
+            <li><strong>Summary trust scoring</strong> — one score for summary accuracy against your article, with written reasons.</li>
+            <li><strong>Independent news fact verification</strong> — the article's own claims are checked against outside sources.</li>
+            <li><strong>External evidence retrieval</strong> — real search results, with source name, link and date.</li>
+            <li><strong>Source credibility and independence assessment</strong> — official and major sources are marked, and copies of one report are grouped.</li>
+            <li><strong>Transparent verification results</strong> — every verdict shows the evidence and the reason.</li>
+            <li><strong>Uploads and pasted text</strong> — PDF, DOCX and TXT files, or a simple paste.</li>
           </ul>
+        </article>
+
+        <article class="panel">
+          <h2>User benefits</h2>
+          <p>You can read the important points of a long article in seconds. You can find the exact sentence behind each point. You can see which points the article does not support. You can see whether independent sources agree with the article, disagree with it, or do not cover it. That helps you decide what to trust and what to check further.</p>
+        </article>
+
+        <article class="panel">
+          <h2>What the results do not mean</h2>
+          <p>A high summary trust score means the summary is faithful to your article. It does not mean the article is true. A verified claim means independent sources agree with it, not that it is beyond doubt. A claim with insufficient evidence is not false. An article is never called true or false as a whole.</p>
+        </article>
+
+        <article class="panel wide">
+          <h2>Technology and methodology</h2>
+          <details class="tech">
+            <summary>Summary accuracy stage</summary>
+            <p>The article is split into numbered sentences (S1…Sn). BART (distilbart-cnn-12-6) writes the summary; a long article is summarized in parts and the parts are summarized again, so no part is skipped. Each summary sentence becomes one claim (C1…Cn). SBERT (all-MiniLM-L6-v2) finds the closest article sentences, near-duplicates are removed, and an NLI model (nli-deberta-v3-small) labels each pair supported, contradicted or neutral. Only real article sentences are shown as evidence.</p>
+            <pre class="formula">summary trust = 70 × (supported claims ÷ all claims)
+              + 30 × (claims with a matching sentence ÷ all claims)
+              − 15 × (claims with the verdict "contradicted")
+clamped to 0–100</pre>
+          </details>
+          <details class="tech">
+            <summary>Independent fact verification stage</summary>
+            <p>Factual claims are taken from the article, with their own words and their sentence numbers. Each claim gets a search query built from its names and numbers. The server searches DuckDuckGo, Google News and Wikipedia. Tavily or Brave can be added with an API key. Duplicate and syndicated reports are grouped and counted once. The server reads the pages, keeps the sentences close to the claim, and compares them with the claim using the NLI model. A claim is verified when credible independent evidence supports it, contradicted when credible evidence says the opposite, conflicting when credible sources disagree, and insufficient when the evidence cannot decide.</p>
+          </details>
+          <details class="tech">
+            <summary>Limits you should know</summary>
+            <ul class="limits">
+              <li>The NLI model is small. It can read a correct sentence as neutral, or miss a fact that is split over two sentences.</li>
+              <li>Search results depend on the search service. Some pages cannot be read, and the app says so.</li>
+              <li>Credibility labels come from a short project list of official and major sources. They are not an audit of any outlet.</li>
+              <li>The summary trust score is a project formula, not a published standard.</li>
+              <li>No tool can prove that a claim is true. NewsLens shows evidence; it does not replace your own reading.</li>
+            </ul>
+          </details>
         </article>
       </div>
 
@@ -200,17 +235,6 @@ clamped to 0–100</pre>
     </section>
   </main>
 
-  <template id="claim-template">
-    <article class="claim">
-      <div class="claim-top">
-        <span class="claim-id"></span>
-        <span class="badge"></span>
-      </div>
-      <p class="claim-text"></p>
-      <div class="evidence-block"></div>
-    </article>
-  </template>
-
-  <script src="/static/app.js?v=2"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>
