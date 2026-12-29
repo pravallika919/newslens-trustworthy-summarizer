@@ -19,12 +19,14 @@ from pydantic import BaseModel, Field
 import config
 import database
 import extract
+import factcheck
 import pipeline
+import websearch
 
 BASE_DIR = Path(__file__).parent
 STATIC_DIR = BASE_DIR / "static"
 
-app = FastAPI(title="NewsLens AI", version="2.0.0")
+app = FastAPI(title="NewsLens AI", version="3.0.0")
 
 # One analysis at a time. The models use about 2 GB of memory, so two
 # analyses in parallel would make a small server slow or unstable.
@@ -38,6 +40,15 @@ class AnalyzeRequest(BaseModel):
     source_name: str = Field(default="", max_length=200)
     client_id: str = Field(default="", max_length=64)
     save: bool = True
+
+
+class FactCheckRequest(BaseModel):
+    """The second stage: check the article against outside sources."""
+
+    article: str = Field(min_length=1)
+    client_id: str = Field(default="", max_length=64)
+    history_id: str = Field(default="", max_length=32)
+    max_claims: int = Field(default=6, ge=1, le=config.MAX_FACT_CLAIMS)
 
 
 def _check_client_id(client_id: str) -> str:
@@ -65,6 +76,7 @@ def manifest():
 @app.get("/api/health")
 def health():
     """Small check used by the Android app before it sends work."""
+    providers = websearch.available_providers()
     return {
         "status": "ok",
         "app": "NewsLens AI",
@@ -73,6 +85,11 @@ def health():
             "summarizer": config.SUMMARIZER_MODEL,
             "embedding": config.EMBEDDING_MODEL,
             "nli": config.NLI_MODEL,
+        },
+        "fact_check": {
+            "available": bool(providers),
+            "providers": providers,
+            "premium_key": bool(config.TAVILY_API_KEY or config.BRAVE_SEARCH_API_KEY),
         },
     }
 
@@ -141,6 +158,44 @@ def analyze(request: AnalyzeRequest):
             # History is a convenience. A database problem must not lose the
             # analysis that already ran.
             result["history_error"] = "The result could not be saved to history."
+    return result
+
+
+@app.post("/api/factcheck")
+def fact_check(request: FactCheckRequest):
+    """Check the factual claims of the article against independent sources.
+
+    This is separate from /api/analyze. It never changes the summary trust
+    score, and it uses only evidence that was really retrieved.
+    """
+    article = (request.article or "").strip()
+    if len(article) < config.MIN_ARTICLE_CHARS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"The article is too short. Use at least "
+            f"{config.MIN_ARTICLE_CHARS} characters.",
+        )
+    if len(article.split()) > config.MAX_ARTICLE_WORDS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"The article has more than {config.MAX_ARTICLE_WORDS} words. "
+            "Split it and try again.",
+        )
+
+    with _ANALYZE_LOCK:
+        result = factcheck.verify(article, max_claims=request.max_claims)
+
+    if (
+        request.history_id
+        and re.match(r"^[a-f0-9]{16}$", request.history_id)
+        and _CLIENT_ID_RE.match(request.client_id or "")
+    ):
+        try:
+            database.attach_factcheck(
+                request.client_id, request.history_id, result
+            )
+        except Exception:
+            result["history_error"] = "The fact check could not be saved."
     return result
 
 
