@@ -1,240 +1,220 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>NewsLens — summary accuracy and news fact check</title>
-  <meta name="description" content="Upload a news article. Get a summary linked to its source sentences, and a separate check of the article's facts against independent sources." />
-  <meta name="theme-color" content="#123B33" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="/static/icons/logo.svg" />
-  <link rel="apple-touch-icon" href="/static/icons/logo.svg" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="NewsLens" />
-  <link rel="stylesheet" href="/static/style.css?v=3" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NewsLens AI — trustworthy news summaries</title>
+  <meta name="description" content="Summarize a news article, link every summary statement to its source sentence, and check the article's claims against independent evidence.">
+  <meta name="theme-color" content="#f7f3ea">
+  <link rel="icon" href="/static/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/style.css?v=3">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="bar">
     <div class="bar-in">
-      <a class="brand" href="/" aria-label="NewsLens home">
+      <a class="brand" href="#" id="brand-home" aria-label="NewsLens AI home">
         <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-          <rect width="40" height="40" rx="10" fill="#123B33"/>
-          <path d="M11 12h9.5a5 5 0 0 1 0 10H16" fill="none" stroke="#F4EFE6" stroke-width="3" stroke-linecap="round"/>
-          <path d="M16 12v16" fill="none" stroke="#F4EFE6" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="27" cy="27" r="3.4" fill="#D08A2C"/>
+          <rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#123b33"/>
+          <circle cx="20" cy="20" r="9.5" fill="none" stroke="#f7f3ea" stroke-width="2.2"/>
+          <circle cx="20" cy="20" r="4" fill="#b87517"/>
+          <path d="M20 4.5v6M20 29.5v6M4.5 20h6M29.5 20h6" stroke="#f7f3ea" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
         <span class="brand-text">NewsLens<em>AI</em></span>
       </a>
 
-      <nav class="tabs" aria-label="Main">
-        <button class="tab is-on" data-view="analyze" type="button">Analyze</button>
-        <button class="tab" data-view="history" type="button">History</button>
-        <button class="tab" data-view="about" type="button">About</button>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab is-on" role="tab" data-view="analyze" aria-selected="true">Analyze</button>
+        <button class="tab" role="tab" data-view="history" aria-selected="false">History</button>
+        <button class="tab" role="tab" data-view="about" aria-selected="false">About</button>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <!-- ============ ANALYZE ============ -->
-    <section id="view-analyze" class="view">
+    <!-- ===== Analyze ===== -->
+    <section class="view" id="view-analyze" role="tabpanel" aria-label="Analyze">
       <div class="intro">
-        <h1>Check a summary, then check the news.</h1>
-        <p>NewsLens writes a short summary and links each summary statement to the exact article sentences. Then it checks the article's own factual claims against independent outside sources. These are two separate checks, with two separate results.</p>
+        <h1>A summary you can check, line by line.</h1>
+        <p>Add a news article. NewsLens writes a short summary, links each statement to the article's own sentences, and then checks the article's main claims against independent outside sources.</p>
       </div>
 
       <div class="layout">
-        <!-- Input column -->
-        <div class="col-input">
-          <section class="panel" aria-labelledby="upload-title">
+        <div class="col-form">
+          <section class="panel">
             <div class="panel-head">
-              <h2 id="upload-title">1 · Upload the article</h2>
+              <h2>1 · Add the article</h2>
               <span class="tag">PDF · DOCX · TXT</span>
             </div>
 
-            <div id="drop" class="drop" tabindex="0" role="button"
-                 aria-label="Choose a PDF, DOCX or TXT file, or drag one here">
-              <svg viewBox="0 0 24 24" aria-hidden="true" class="drop-icon">
-                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose a file to upload">
+              <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M12 16V4M7 9l5-5 5 5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke-linecap="round"/>
               </svg>
-              <p class="drop-title">Drop a file here, or <span class="link-look">choose one</span></p>
-              <p class="drop-sub">Up to 10 MB. Text is read in memory and is not stored as a file.</p>
-              <input id="file" type="file" accept=".pdf,.docx,.txt,.text,.md,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+              <p class="drop-title">Drop a file here or <span class="link-look">choose a file</span></p>
+              <p class="drop-sub">PDF, DOCX or TXT · up to 10 MB</p>
             </div>
+            <input type="file" id="file" accept=".pdf,.docx,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
 
-            <div id="fileinfo" class="fileinfo" hidden>
+            <div class="fileinfo" id="fileinfo" hidden>
               <div class="fileinfo-main">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" stroke-linejoin="round"/>
+                  <path d="M14 3v5h5" stroke-linejoin="round"/>
+                </svg>
                 <div>
-                  <p id="fname" class="fname"></p>
-                  <p id="fmeta" class="fmeta"></p>
+                  <p class="fname" id="fname"></p>
+                  <p class="fmeta" id="fmeta"></p>
                 </div>
               </div>
-              <button id="removefile" class="btn-quiet" type="button">Remove</button>
+              <button class="btn-quiet danger" type="button" id="removefile">Remove</button>
             </div>
 
-            <div id="progress" class="progress" hidden>
+            <div class="progress" id="progress" hidden>
               <div class="progress-bar"><span></span></div>
-              <p id="progress-text" class="progress-text">Reading the file…</p>
+              <p class="progress-text" id="progress-text">Reading the document…</p>
             </div>
 
-            <p id="upload-error" class="alert" role="alert" hidden></p>
-          </section>
+            <p class="alert" id="upload-error" role="alert" hidden></p>
 
-          <div class="or"><span>or paste the text</span></div>
+            <div class="or">or paste the text</div>
 
-          <section class="panel" aria-labelledby="paste-title">
-            <div class="panel-head">
-              <h2 id="paste-title">2 · Paste article text</h2>
-              <span class="tag muted-tag">Optional</span>
-            </div>
-            <p class="hint">Use this when you want to check only one part of an article.</p>
             <label class="sr" for="article">Article text</label>
-            <textarea id="article" rows="7" placeholder="Paste a paragraph or the full article here. You need at least 120 characters and two sentences."></textarea>
+            <textarea id="article" rows="9" placeholder="Paste the news article here, or choose a sample below…"></textarea>
             <div class="meta-row">
-              <span id="count" class="count">0 words</span>
+              <span class="count" id="count">0 words</span>
               <div class="meta-actions">
                 <select id="sample" aria-label="Load a sample article">
-                  <option value="">Load a sample</option>
+                  <option value="">Sample articles…</option>
                 </select>
-                <button id="clear" class="btn-quiet" type="button">Clear</button>
+                <button class="btn-quiet" type="button" id="clear">Clear</button>
               </div>
             </div>
           </section>
 
-          <div class="actions">
-            <button id="run" class="btn-primary" type="button">Summarize and check</button>
-            <p id="status" class="status" hidden></p>
-          </div>
+          <section class="panel">
+            <div class="panel-head">
+              <h2>2 · Run both checks</h2>
+            </div>
+            <div class="actions">
+              <button class="btn-primary" type="button" id="run">Summarize and check</button>
+              <p class="status" id="status" role="status" hidden></p>
+            </div>
+            <p class="privacy">Stage 1 checks the summary against your article. Stage 2 searches independent sources for the article's claims. Each stage reports its own result. Your text stays on the server for the analysis and is saved to this browser's history only.</p>
+          </section>
 
-          <p class="privacy">Your text is sent to this server for analysis. Saved results stay in this device's history until you delete them.</p>
+          <p class="models" id="models"></p>
         </div>
 
-        <!-- Result column -->
         <div class="col-result">
-          <section id="empty" class="panel empty">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="26" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 15h14M14 21h14M14 27h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="34" cy="33" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M38.5 37.5 43 42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <h2>No analysis yet</h2>
-            <p>Upload a document or paste text, then select <strong>Summarize and check</strong>. You will get two results: summary accuracy against your article, and a separate check of the article's facts against outside sources.</p>
-          </section>
-          <section id="result" class="result" hidden aria-live="polite"></section>
+          <div class="empty" id="empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M4 5h16M4 10h10M4 15h13M4 20h7" stroke-linecap="round"/>
+            </svg>
+            <h2>Results appear here</h2>
+            <p>Stage 1 checks the summary against your article. Stage 2 checks the article's claims against outside sources.</p>
+          </div>
+          <div id="result" hidden></div>
         </div>
       </div>
     </section>
 
-    <!-- ============ HISTORY ============ -->
-    <section id="view-history" class="view" hidden>
-      <div class="intro narrow">
-        <h1>History</h1>
-        <p>Saved analyses from this device. Results are stored on the server under a random device id. No name or email is kept.</p>
+    <!-- ===== History ===== -->
+    <section class="view" id="view-history" role="tabpanel" aria-label="History" hidden>
+      <div class="intro">
+        <h1>Saved analyses</h1>
+        <p>Analyses saved from this browser. Each one keeps both stages: the summary check and the news fact check.</p>
       </div>
       <div class="history-head">
-        <span id="history-count" class="count"></span>
-        <button id="history-clear" class="btn-quiet danger" type="button" hidden>Delete all</button>
+        <span class="count" id="history-count"></span>
+        <button class="btn-quiet danger" type="button" id="history-clear" hidden>Delete all</button>
       </div>
-      <div id="history-list" class="history-list"></div>
-      <div id="history-empty" class="panel empty" hidden>
-        <h2>Nothing saved yet</h2>
-        <p>Run an analysis and it appears here.</p>
+      <div class="history-list" id="history-list"></div>
+      <div class="empty" id="history-empty" hidden>
+        <h2>No saved analyses yet</h2>
+        <p>Run an analysis and it will appear here.</p>
       </div>
     </section>
 
-    <!-- ============ ABOUT ============ -->
-    <section id="view-about" class="view" hidden>
+    <!-- ===== About ===== -->
+    <section class="view" id="view-about" role="tabpanel" aria-label="About" hidden>
       <div class="intro narrow">
-        <h1>About NewsLens</h1>
-        <p>NewsLens is a trustworthy news summarization system. It makes a short summary, shows the exact article sentences behind each summary point, and checks the article's own facts against independent sources.</p>
+        <h1>About NewsLens AI</h1>
+        <p>A news reader that shows its work: a short summary, the article sentences behind every summary statement, and a separate check of the article's claims against outside sources.</p>
       </div>
 
       <div class="about-grid">
-        <article class="panel">
-          <h2>What is this application?</h2>
-          <p>NewsLens reads a news article from a PDF, DOCX or TXT file, or from text that you paste. It writes a short summary, links every summary statement to the article sentences that support or contradict it, and gives a summary trust score. A second, separate stage checks the factual claims in the original article against independent outside sources, and shows the sources it used.</p>
-        </article>
+        <section class="panel">
+          <h2>What is the application?</h2>
+          <p>NewsLens reads a news article (uploaded or pasted), writes a concise summary, and links each summary statement to the sentences in the article that support or contradict it. A second, independent stage takes the article's main factual claims and checks them against credible outside sources, so you can see what is corroborated, what is contradicted and what cannot be settled yet.</p>
+        </section>
 
-        <article class="panel">
+        <section class="panel">
           <h2>Why is it important?</h2>
-          <p>People read a lot of news in a short time. A summary helps, but a summary can drop an important fact or add one that the article never said. Readers also need to know whether the article itself is reliable. NewsLens shows its evidence, so a reader can check the writing and the facts before accepting them.</p>
-        </article>
+          <p>News arrives fast and often short. A summary can drop a number, soften a claim or add a detail the article never had. Readers then share a version that no source supports. NewsLens makes that gap visible before you trust or share the text.</p>
+        </section>
 
-        <article class="panel">
-          <h2>Problem addressed</h2>
-          <p>Research on news summarization shows four common problems. Summaries can contain claims that the article does not support. Similarity scores are often treated as if they prove a fact. Verification tools usually give one overall verdict and hide how they reached it. And repeated reports are often counted as if they were independent confirmation. NewsLens addresses each problem with a visible, step-by-step result.</p>
-        </article>
+        <section class="panel">
+          <h2>Problems with ordinary summarizers</h2>
+          <p>Most summarizers give one block of text and one score. They do not show which sentence a statement came from, they mix up “sounds similar” with “is supported”, and they give one overall verdict on a long article. A wrong detail and a missing fact look the same. NewsLens answers each of these with a separate, visible check.</p>
+        </section>
 
-        <article class="panel">
-          <h2>Project objectives</h2>
+        <section class="panel">
+          <h2>Our objectives</h2>
           <ol class="objectives">
             <li>To generate summaries with less unsupported or missing information.</li>
             <li>To clearly link each summary point with the relevant original source sentence.</li>
             <li>To check the correctness of the summary using the source sentences and provide a trust score.</li>
           </ol>
-        </article>
+        </section>
 
-        <article class="panel wide">
+        <section class="panel wide">
           <h2>Key features</h2>
           <ul class="feature-list">
-            <li><strong>AI-powered news summarization</strong> — a concise summary of a long article.</li>
-            <li><strong>Claim-level summary verification</strong> — each summary statement is checked on its own.</li>
-            <li><strong>Original source sentence evidence</strong> — numbered sentences (S1, S2, …) from your article.</li>
-            <li><strong>Summary trust scoring</strong> — one score for summary accuracy against your article, with written reasons.</li>
-            <li><strong>Independent news fact verification</strong> — the article's own claims are checked against outside sources.</li>
-            <li><strong>External evidence retrieval</strong> — real search results, with source name, link and date.</li>
-            <li><strong>Source credibility and independence assessment</strong> — official and major sources are marked, and copies of one report are grouped.</li>
-            <li><strong>Transparent verification results</strong> — every verdict shows the evidence and the reason.</li>
-            <li><strong>Uploads and pasted text</strong> — PDF, DOCX and TXT files, or a simple paste.</li>
+            <li>AI-powered news summarization</li>
+            <li>Claim-level summary verification</li>
+            <li>Original source sentence evidence</li>
+            <li>Summary trust scoring</li>
+            <li>Independent news fact verification</li>
+            <li>External evidence retrieval</li>
+            <li>Source credibility and independence assessment</li>
+            <li>Transparent verification results</li>
+            <li>Article upload (PDF, DOCX, TXT) and pasted text</li>
+            <li>Saved history for each browser</li>
           </ul>
-        </article>
+        </section>
 
-        <article class="panel">
-          <h2>User benefits</h2>
-          <p>You can read the important points of a long article in seconds. You can find the exact sentence behind each point. You can see which points the article does not support. You can see whether independent sources agree with the article, disagree with it, or do not cover it. That helps you decide what to trust and what to check further.</p>
-        </article>
+        <section class="panel">
+          <h2>How you benefit</h2>
+          <p>You read the news faster. You can jump from a summary statement to the exact article sentence behind it. You can see which claims outside sources also report, which are disputed, and which nobody could confirm. You decide what to trust, with the evidence in front of you.</p>
+        </section>
 
-        <article class="panel">
-          <h2>What the results do not mean</h2>
-          <p>A high summary trust score means the summary is faithful to your article. It does not mean the article is true. A verified claim means independent sources agree with it, not that it is beyond doubt. A claim with insufficient evidence is not false. An article is never called true or false as a whole.</p>
-        </article>
+        <section class="panel">
+          <h2>Two separate results</h2>
+          <p><strong>Summary accuracy</strong> answers: does the summary match this article? <strong>News fact verification</strong> answers: do other sources support the claims in this article? They are reported apart, because a summary can be accurate and the story still be wrong, and the reverse.</p>
+        </section>
 
-        <article class="panel wide">
-          <h2>Technology and methodology</h2>
+        <section class="panel wide">
           <details class="tech">
-            <summary>Summary accuracy stage</summary>
-            <p>The article is split into numbered sentences (S1…Sn). BART (distilbart-cnn-12-6) writes the summary; a long article is summarized in parts and the parts are summarized again, so no part is skipped. Each summary sentence becomes one claim (C1…Cn). SBERT (all-MiniLM-L6-v2) finds the closest article sentences, near-duplicates are removed, and an NLI model (nli-deberta-v3-small) labels each pair supported, contradicted or neutral. Only real article sentences are shown as evidence.</p>
-            <pre class="formula">summary trust = 70 × (supported claims ÷ all claims)
-              + 30 × (claims with a matching sentence ÷ all claims)
-              − 15 × (claims with the verdict "contradicted")
-clamped to 0–100</pre>
+            <summary>Technology and methodology</summary>
+            <p><strong>Summary stage.</strong> The article is split into sentences, grouped into chunks (about 450 words each), and summarized chunk by chunk. Each summary statement is compared with every article sentence by a natural-language-inference model, and the best supporting and contradicting sentences are kept. The trust score is a fixed rule over three measured values: statement support, whether the article's numbers and dates survive in the summary, and how much of the article the summary covers. It measures agreement with the supplied article only.</p>
+            <p><strong>Fact stage.</strong> Factual sentences are selected, search queries are built from their names, numbers and dates, and results come from independent search providers. Results are then fetched, grouped and de-duplicated by story text so that a syndicated copy does not count twice. Each passage is compared with the claim by the same inference model. Support and contradiction use separate thresholds, and a contradiction needs strong evidence. The four statuses are Verified / Corroborated, Contradicted, Insufficient Evidence and Conflicting Reports. A failed search is shown as a failed search, never as a verdict.</p>
+            <p class="trust-sub">The application does not prove that an article is true or false. It shows what the evidence says, where it came from, and where it is missing.</p>
           </details>
-          <details class="tech">
-            <summary>Independent fact verification stage</summary>
-            <p>Factual claims are taken from the article, with their own words and their sentence numbers. Each claim gets a search query built from its names and numbers. The server searches DuckDuckGo, Google News and Wikipedia. Tavily or Brave can be added with an API key. Duplicate and syndicated reports are grouped and counted once. The server reads the pages, keeps the sentences close to the claim, and compares them with the claim using the NLI model. A claim is verified when credible independent evidence supports it, contradicted when credible evidence says the opposite, conflicting when credible sources disagree, and insufficient when the evidence cannot decide.</p>
-          </details>
-          <details class="tech">
-            <summary>Limits you should know</summary>
-            <ul class="limits">
-              <li>The NLI model is small. It can read a correct sentence as neutral, or miss a fact that is split over two sentences.</li>
-              <li>Search results depend on the search service. Some pages cannot be read, and the app says so.</li>
-              <li>Credibility labels come from a short project list of official and major sources. They are not an audit of any outlet.</li>
-              <li>The summary trust score is a project formula, not a published standard.</li>
-              <li>No tool can prove that a claim is true. NewsLens shows evidence; it does not replace your own reading.</li>
-            </ul>
-          </details>
-        </article>
+        </section>
       </div>
-
-      <footer class="foot">
-        <p>NewsLens AI · GITAM University capstone project</p>
-        <p>S. Pravallika · P. Nishanth · V. Sampath · Guide: Mr. Gunti Spandan</p>
-        <p id="models" class="models"></p>
-      </footer>
     </section>
   </main>
 
+  <footer class="foot">
+    <p>NewsLens AI · Trustworthy news summarization with source evidence. This is a student research prototype, not a fact-checking authority.</p>
+  </footer>
+
+  <script src="/static/app-facts.js?v=3"></script>
   <script src="/static/app.js?v=3"></script>
 </body>
 </html>
