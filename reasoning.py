@@ -69,13 +69,28 @@ def _split_plain(text: str) -> list[str]:
 
 
 def split_sentences(text: str) -> list[dict]:
-    """Split the article into numbered sentences: S1, S2, ... Sn."""
+    """Split the article into numbered sentences: S1, S2, ... Sn.
+
+    The number is the position in the article. The same number is used on the
+    page, so a reader can find the sentence in the original article.
+    """
     sentences = []
+    offset = 0
     for part in _split_plain(clean_text(text)):
         # Skip tiny fragments that are not real sentences.
         if len(part) < 15:
+            offset += len(part)
             continue
-        sentences.append({"id": f"S{len(sentences) + 1}", "text": part})
+        number = len(sentences) + 1
+        sentences.append(
+            {
+                "id": f"S{number}",
+                "index": number,
+                "text": part,
+                "offset": offset,
+            }
+        )
+        offset += len(part) + 1
     return sentences
 
 
@@ -157,6 +172,12 @@ def check_claim(claim: dict, sentences: list[dict]) -> dict:
     else:
         verdict = "unsupported"
 
+    # Rank the evidence: strongest model confidence first, then similarity.
+    # Near-duplicate sentences are dropped, so the reader sees different
+    # evidence and not the same point twice.
+    supported = _rank_unique(supported)
+    contradicted = _rank_unique(contradicted)
+
     return {
         "id": claim["id"],
         "text": claim["text"],
@@ -165,6 +186,25 @@ def check_claim(claim: dict, sentences: list[dict]) -> dict:
         "contradicted": contradicted,   # shown separately and clearly
         "neutral": neutral,
     }
+
+
+def _rank_unique(rows: list[dict]) -> list[dict]:
+    """Sort by confidence and drop sentences that repeat another sentence."""
+    if len(rows) < 2:
+        return rows
+    ordered = sorted(
+        rows, key=lambda row: (row["nli_confidence"], row["similarity"]), reverse=True
+    )
+    vectors = models.embed_texts([row["text"] for row in ordered])
+    kept: list[int] = []
+    for index in range(len(ordered)):
+        if any(
+            float(np.dot(vectors[index], vectors[other])) >= 0.94
+            for other in kept
+        ):
+            continue
+        kept.append(index)
+    return [ordered[index] for index in kept]
 
 
 def trust_score(claim_results: list[dict]) -> dict:
@@ -234,7 +274,7 @@ def important_facts(sentence: str) -> list[str]:
     facts = []
 
     # Numbers, money, percentages.
-    for match in re.findall(r"[$\u20b9\u20ac\u00a3]?\d[\d,.]*%?", sentence):
+    for match in re.findall(r"[$₹€£]?\d[\d,.]*%?", sentence):
         if match not in facts:
             facts.append(match)
 
