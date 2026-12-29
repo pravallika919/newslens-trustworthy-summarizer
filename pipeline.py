@@ -1,6 +1,7 @@
 """Connect the model calls and the reasoning steps into one pipeline."""
 
 import json
+import time
 from pathlib import Path
 
 import config
@@ -28,7 +29,7 @@ def reading_time(text: str) -> dict:
     return {"words": words, "seconds": seconds, "label": label}
 
 
-def analyze(article_text: str) -> dict:
+def analyze(article_text: str, source_name: str = "") -> dict:
     """Run the full pipeline and return everything the page needs.
 
     1. clean + split the article     -> S1..Sn
@@ -51,6 +52,8 @@ def analyze(article_text: str) -> dict:
     missing = reasoning.find_missing_info(sentences, claims)
 
     return {
+        "source_name": source_name,
+        "generated_at": int(time.time()),
         "summary": summary,
         "claims": claim_results,
         "trust": trust,

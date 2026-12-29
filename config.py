@@ -3,6 +3,8 @@
 Change a value in this file and restart the server. No other file needs edits.
 """
 
+import os
+
 # 1. Summarizer: fast on CPU by default. Switch to "facebook/bart-large-cnn"
 #    for a better summary if the laptop can wait longer.
 SUMMARIZER_MODEL = "sshleifer/distilbart-cnn-12-6"
@@ -33,3 +35,24 @@ MISSING_INFO_LIMIT = 5
 
 # Reading speed used for the reading-time estimate.
 WORDS_PER_MINUTE = 200
+
+# ---- Upload limits (documents) ------------------------------------------
+# Largest file we accept, in bytes. 10 MB is enough for a long article.
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+# Largest article we summarize, in words. Longer input is refused with a
+# message, so the server never builds a huge request.
+MAX_ARTICLE_WORDS = 6000
+
+# Shortest article we accept, in characters.
+MIN_ARTICLE_CHARS = 120
+
+# PDF pages read at most. Later pages of a very long PDF are skipped.
+MAX_PDF_PAGES = 40
+
+# ---- Summary history ----------------------------------------------------
+# SQLite file. Override with the NEWSLENS_DB environment variable.
+DB_PATH = os.environ.get("NEWSLENS_DB", "data/newslens.db")
+
+# Newest rows kept per device. Older rows are removed automatically.
+HISTORY_LIMIT_PER_CLIENT = 100
