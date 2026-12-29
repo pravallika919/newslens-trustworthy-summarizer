@@ -3,39 +3,214 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>NewsLens AI</title>
-  <link rel="stylesheet" href="/static/style.css" />
+  <title>NewsLens — check a summary against its article</title>
+  <meta name="description" content="Upload a news article. Get a summary, the exact source sentences and a claim-by-claim check." />
+  <meta name="theme-color" content="#123B33" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon.png" />
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NewsLens" />
+  <link rel="stylesheet" href="/static/style.css?v=2" />
 </head>
 <body>
-  <main class="page">
-    <header class="head">
-      <h1>NewsLens AI</h1>
-      <p class="tagline">Summaries with source sentences, checked by real models.</p>
-    </header>
+  <a class="skip" href="#main">Skip to content</a>
 
-    <section class="card">
-      <label class="label" for="article">Paste a news article</label>
-      <textarea id="article" rows="8" placeholder="Paste the full article text here..."></textarea>
+  <header class="bar">
+    <div class="bar-in">
+      <a class="brand" href="/" aria-label="NewsLens home">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#123B33"/>
+          <path d="M11 12h9.5a5 5 0 0 1 0 10H16" fill="none" stroke="#F4EFE6" stroke-width="3" stroke-linecap="round"/>
+          <path d="M16 12v16" fill="none" stroke="#F4EFE6" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="27" cy="27" r="3.4" fill="#D08A2C"/>
+        </svg>
+        <span class="brand-text">NewsLens<em>AI</em></span>
+      </a>
 
-      <div class="row">
-        <select id="sample" aria-label="Pick a sample article">
-          <option value="">Pick a sample article</option>
-        </select>
+      <nav class="tabs" aria-label="Main">
+        <button class="tab is-on" data-view="analyze" type="button">Analyze</button>
+        <button class="tab" data-view="history" type="button">History</button>
+        <button class="tab" data-view="method" type="button">Method</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ ANALYZE ============ -->
+    <section id="view-analyze" class="view">
+      <div class="intro">
+        <h1>Check a summary against the article it came from.</h1>
+        <p>NewsLens writes a short summary, then finds the exact sentences that back each statement and checks them with a natural-language-inference model. It checks the summary against your article. It does not check whether the news itself is true.</p>
       </div>
 
-      <button id="check" type="button">Check this article</button>
-      <p id="status" class="status" hidden></p>
+      <div class="layout">
+        <!-- Input column -->
+        <div class="col-input">
+          <section class="panel" aria-labelledby="upload-title">
+            <div class="panel-head">
+              <h2 id="upload-title">1 · Upload the article</h2>
+              <span class="tag">PDF · DOCX · TXT</span>
+            </div>
+
+            <div id="drop" class="drop" tabindex="0" role="button"
+                 aria-label="Choose a PDF, DOCX or TXT file, or drag one here">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="drop-icon">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <p class="drop-title">Drop a file here, or <span class="link-look">choose one</span></p>
+              <p class="drop-sub">Up to 10 MB. Text is read in memory and is not stored as a file.</p>
+              <input id="file" type="file" accept=".pdf,.docx,.txt,.text,.md,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+            </div>
+
+            <div id="fileinfo" class="fileinfo" hidden>
+              <div class="fileinfo-main">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                <div>
+                  <p id="fname" class="fname"></p>
+                  <p id="fmeta" class="fmeta"></p>
+                </div>
+              </div>
+              <button id="removefile" class="btn-quiet" type="button">Remove</button>
+            </div>
+
+            <div id="progress" class="progress" hidden>
+              <div class="progress-bar"><span></span></div>
+              <p id="progress-text" class="progress-text">Reading the file…</p>
+            </div>
+
+            <p id="upload-error" class="alert" role="alert" hidden></p>
+          </section>
+
+          <div class="or"><span>or paste the text</span></div>
+
+          <section class="panel" aria-labelledby="paste-title">
+            <div class="panel-head">
+              <h2 id="paste-title">2 · Paste article text</h2>
+              <span class="tag muted-tag">Optional</span>
+            </div>
+            <p class="hint">Use this when you want to check only one part of an article.</p>
+            <label class="sr" for="article">Article text</label>
+            <textarea id="article" rows="7" placeholder="Paste a paragraph or the full article here. You need at least 120 characters and two sentences."></textarea>
+            <div class="meta-row">
+              <span id="count" class="count">0 words</span>
+              <div class="meta-actions">
+                <select id="sample" aria-label="Load a sample article">
+                  <option value="">Load a sample</option>
+                </select>
+                <button id="clear" class="btn-quiet" type="button">Clear</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="actions">
+            <button id="run" class="btn-primary" type="button">Summarize and check</button>
+            <p id="status" class="status" hidden></p>
+          </div>
+
+          <p class="privacy">Your text is sent to this server for analysis. Saved results stay in this device's history until you delete them.</p>
+        </div>
+
+        <!-- Result column -->
+        <div class="col-result">
+          <section id="empty" class="panel empty">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="26" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 15h14M14 21h14M14 27h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="34" cy="33" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M38.5 37.5 43 42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <h2>No analysis yet</h2>
+            <p>Upload a document or paste text, then select <strong>Summarize and check</strong>. Each summary statement will appear with its source sentences and a clear verdict.</p>
+          </section>
+          <section id="result" class="result" hidden aria-live="polite"></section>
+        </div>
+      </div>
     </section>
 
-    <section id="result" hidden></section>
+    <!-- ============ HISTORY ============ -->
+    <section id="view-history" class="view" hidden>
+      <div class="intro narrow">
+        <h1>History</h1>
+        <p>Saved analyses from this device. Results are stored on the server under a random device id. No name or email is kept.</p>
+      </div>
+      <div class="history-head">
+        <span id="history-count" class="count"></span>
+        <button id="history-clear" class="btn-quiet danger" type="button" hidden>Delete all</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+      <div id="history-empty" class="panel empty" hidden>
+        <h2>Nothing saved yet</h2>
+        <p>Run an analysis and it appears here.</p>
+      </div>
+    </section>
 
-    <footer class="foot">
-      <p>GITAM capstone project · S. Pravallika, P. Nishanth, V. Sampath</p>
-      <p>Guided by Mr. Gunti Spandan</p>
-      <p id="models" class="models"></p>
-    </footer>
+    <!-- ============ METHOD ============ -->
+    <section id="view-method" class="view" hidden>
+      <div class="intro narrow">
+        <h1>How the check works</h1>
+        <p>Every verdict and number on this page comes from three models that run on the server. Nothing is simulated.</p>
+      </div>
+
+      <div class="method-grid">
+        <article class="panel">
+          <h2>1 · Read the article</h2>
+          <p>Text is taken from the PDF, DOCX or TXT file, or from the pasted text. Extra spaces, links and citation marks are removed. The article is split into numbered sentences: S1, S2, S3…</p>
+        </article>
+        <article class="panel">
+          <h2>2 · Write the summary</h2>
+          <p>BART (distilbart-cnn-12-6) writes an abstractive summary, not a copy of article sentences. Each summary sentence becomes one claim: C1, C2, C3…</p>
+        </article>
+        <article class="panel">
+          <h2>3 · Find the evidence</h2>
+          <p>SBERT (all-MiniLM-L6-v2) turns the claim and every article sentence into vectors. The three most similar sentences are kept as candidates. Only real article sentences are shown. No sentence is invented.</p>
+        </article>
+        <article class="panel">
+          <h2>4 · Check each claim</h2>
+          <p>An NLI model (nli-deberta-v3-small) reads each pair of (article sentence, claim). It labels the pair supported, contradicted or neutral. A label counts only when the model is at least 50% sure.</p>
+        </article>
+        <article class="panel wide">
+          <h2>5 · Trust score</h2>
+          <p>One formula, shown in full, applied to the claim results:</p>
+          <pre class="formula">score = 70 × (supported claims ÷ all claims)
+      + 30 × (claims with a matching sentence ÷ all claims)
+      − 15 × (claims with the verdict "contradicted")
+clamped to 0–100</pre>
+          <p>The score always appears with its written reasons, so you can see where the points came from. A claim is "contradicted" only when no sentence supports it and one sentence says the opposite.</p>
+        </article>
+        <article class="panel wide">
+          <h2>What this check does and does not do</h2>
+          <p><strong>It does:</strong> check whether the summary is consistent with the article you supplied. It shows the sentence that supports or contradicts each statement.</p>
+          <p><strong>It does not:</strong> check whether the article is true. If the article itself is wrong, the summary can match it and still score high. Use the source sentences to judge the article, not only the summary.</p>
+        </article>
+        <article class="panel wide">
+          <h2>Known limits</h2>
+          <ul class="limits">
+            <li>A fact split over two sentences can be labelled neutral, so a true statement can appear unsupported.</li>
+            <li>A small NLI model can misread unusual wording.</li>
+            <li>Long articles are cut at the summarizer's input limit.</li>
+            <li>The trust score is a project formula, not a published standard.</li>
+          </ul>
+        </article>
+      </div>
+
+      <footer class="foot">
+        <p>NewsLens AI · GITAM University capstone project</p>
+        <p>S. Pravallika · P. Nishanth · V. Sampath · Guide: Mr. Gunti Spandan</p>
+        <p id="models" class="models"></p>
+      </footer>
+    </section>
   </main>
 
-  <script src="/static/app.js"></script>
+  <template id="claim-template">
+    <article class="claim">
+      <div class="claim-top">
+        <span class="claim-id"></span>
+        <span class="badge"></span>
+      </div>
+      <p class="claim-text"></p>
+      <div class="evidence-block"></div>
+    </article>
+  </template>
+
+  <script src="/static/app.js?v=2"></script>
 </body>
 </html>
