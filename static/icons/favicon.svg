@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NewsLens mark">
+  <rect width="512" height="512" rx="112" fill="#123b33"/>
+  <g fill="none" stroke="#f4efe6" stroke-width="42" stroke-linecap="round">
+    <path d="M203 154v204"/>
+    <path d="M141 154h80"/>
+    <path d="M203 358h72"/>
+    <path d="M262 154a46 46 0 0 1 0 92"/>
+    <path d="M221 154a46 46 0 0 1 41 0"/>
+  </g>
+  <circle cx="345" cy="345" r="43" fill="#d08a2c"/>
+</svg>

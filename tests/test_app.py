@@ -5,6 +5,7 @@ Run from the project folder with the virtual environment active:
 
 The analysis test loads the real models, so it is slow on the first run.
 Document tests build a real PDF, DOCX and TXT file and read them back.
+Set NEWSLENS_LIVE_SEARCH=1 to also run the live search fact-check test.
 """
 
 import io
@@ -99,6 +100,8 @@ def test_home_and_manifest(client):
 def test_health(client):
     data = client.get("/api/health").json()
     assert data["status"] == "ok"
+    assert "fact_check" in data
+    assert isinstance(data["fact_check"]["providers"], list)
 
 
 def test_sample_count(client):
@@ -165,12 +168,11 @@ def test_analyze_and_history(client, article_text):
     assert body["trust"]["reasons"]
     assert body["id"]
 
-    article_sentences = {s["text"] for s in body["sentences"]}
     for claim in body["claims"]:
         assert claim["verdict"] in {"supported", "contradicted", "unsupported"}
         if claim["verdict"] == "supported":
             assert claim["evidence"], "a supported claim must show evidence"
-        # Every evidence sentence must be a real article sentence.
+        article_sentences = {s["text"] for s in body["sentences"]}
         for item in claim["evidence"] + claim["contradicted"]:
             assert item["text"] in article_sentences
 
@@ -216,3 +218,104 @@ def test_missing_info_shape(client, article_text):
 
 def teardown_module(module):
     database.DB_PATH.unlink(missing_ok=True)
+
+
+# ---------------- Stage 2: article fact verification ----------------
+
+def test_claims_keep_article_wording():
+    import claim_extract
+    import reasoning
+
+    sentences = reasoning.split_sentences(
+        "The Eiffel Tower is a wrought-iron tower in Paris. "
+        "It was completed in 1889 and is 330 metres tall. "
+        "I think it is beautiful and I hope to visit."
+    )
+    claims = claim_extract.extract_claims(sentences)
+    assert claims, "the article has checkable facts"
+    article_text = " ".join(sentence["text"] for sentence in sentences)
+    for claim in claims:
+        assert claim["text"] in article_text
+        assert claim["sentence_id"].startswith("S")
+        assert claim["query"]
+    assert all("hope to visit" not in claim["text"] for claim in claims)
+
+
+def test_duplicate_reports_are_not_independent():
+    import independence
+
+    rows = [
+        {"title": "Eiffel Tower reopens after repairs", "url": "https://www.reuters.com/a",
+         "publisher": "Reuters", "snippet": "The Eiffel Tower reopened on Monday after repairs.",
+         "published_at": "2024-01-01"},
+        {"title": "Eiffel Tower reopens after repairs", "url": "https://example.com/b",
+         "publisher": "Example News", "snippet": "The Eiffel Tower reopened on Monday after repairs.",
+         "published_at": "2024-02-01"},
+        {"title": "New parking rules in Paris", "url": "https://www.bbc.com/c",
+         "publisher": "BBC", "snippet": "Paris changed its parking rules this week.",
+         "published_at": "2024-03-01"},
+    ]
+    marked = independence.cluster_results(rows)
+    independent = [item for item in marked if item["independent"]]
+    copies = [item for item in marked if not item["independent"]]
+    assert len(independent) == 2
+    assert len(copies) == 1
+    assert copies[0]["duplicate_of"]
+    assert copies[0]["independence_reason"] in {"same headline", "same text (syndicated report)"}
+
+
+def test_factcheck_without_search_is_honest(monkeypatch, client):
+    """No search provider must give 'search unavailable', never a verdict."""
+    import factcheck
+    import websearch
+
+    monkeypatch.setattr(websearch, "available_providers", lambda: [])
+    article = (
+        "The city council approved a new park on Monday. The park will open in spring "
+        "and will have 40 trees and a playground for children from the neighbourhood."
+    )
+    result = factcheck.verify(article)
+    assert result["available"] is False
+    assert result["search_unavailable"] is True
+    assert result["summary"]["verified"] == 0
+    assert result["summary"]["contradicted"] == 0
+    for claim in result["claims"]:
+        assert claim["status"] == "insufficient"
+        assert claim["evidence"] == []
+
+
+def test_factcheck_endpoint_validates_input(client):
+    assert client.post("/api/factcheck", json={"article": "Short."}).status_code == 400
+
+
+@pytest.mark.skipif(
+    os.environ.get("NEWSLENS_LIVE_SEARCH") != "1",
+    reason="set NEWSLENS_LIVE_SEARCH=1 to use the real search services",
+)
+def test_factcheck_live_search_returns_real_sources():
+    """Live test: real search, real pages, real links. Needs internet."""
+    import factcheck
+
+    article = (
+        "The Eiffel Tower is a wrought-iron tower in Paris, France. It was designed by "
+        "Gustave Eiffel's engineering company and was completed in 1889. "
+        "The tower is 500 metres tall. "
+        "It was the tallest man-made structure in the world until 1930."
+    )
+    result = factcheck.verify(article, max_claims=3)
+    assert result["available"] is True
+    assert result["claims"]
+    statuses = {"verified", "contradicted", "insufficient", "conflicting"}
+    evidence_seen = 0
+    for claim in result["claims"]:
+        assert claim["status"] in statuses
+        assert claim["reason"]
+        for item in claim["evidence"]:
+            evidence_seen += 1
+            assert item["url"].startswith("http")
+            assert item["publisher"]
+            assert item["credibility"]["label"] in {"High", "Medium", "Low"}
+            assert item["relation"] in {"supports", "contradicts", "neutral"}
+    height = [claim for claim in result["claims"] if "500" in claim["text"]]
+    if height and evidence_seen:
+        assert height[0]["status"] != "verified"
