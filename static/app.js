@@ -1,6 +1,6 @@
 /* NewsLens frontend.
    All verdicts, evidence and scores come from the backend. This file only
-   sends the article and draws the answer. */
+   sends the article, starts the two checks and draws the answers. */
 
 (() => {
   "use strict";
@@ -32,8 +32,10 @@
 
   const state = {
     samples: [],
-    document: null,   // {filename, kind, words, pages}
+    document: null,      // {filename, kind, words, pages}
     loading: false,
+    article: "",         // article text of the result on screen
+    historyId: null,
   };
 
   // ---------- Device id (anonymous, one per browser) ----------
@@ -93,7 +95,7 @@
   }
 
   // ---------- Views ----------
-  const views = ["analyze", "history", "method"];
+  const views = ["analyze", "history", "about"];
   function showView(name) {
     views.forEach((view) => {
       $("view-" + view).hidden = view !== name;
@@ -107,6 +109,11 @@
 
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.addEventListener("click", () => showView(tab.dataset.view));
+  });
+
+  $("brand-home").addEventListener("click", (event) => {
+    event.preventDefault();
+    showView("analyze");
   });
 
   // ---------- Text input ----------
@@ -211,14 +218,12 @@
     drop.hidden = true;
     fileInfo.hidden = false;
     fileName.textContent = file.name;
-    fileMeta.textContent =
-      (file.size / 1024).toFixed(0) + " KB · reading text…";
+    fileMeta.textContent = (file.size / 1024).toFixed(0) + " KB · reading text…";
 
     const body = new FormData();
     body.append("file", file);
 
     busy(true, "Reading the document…");
-    progressText.textContent = "Reading the document…";
 
     try {
       const response = await fetch("/api/extract", { method: "POST", body });
@@ -256,7 +261,7 @@
     }
 
     setStatus("");
-    busy(true, "Writing the summary, then checking each claim. The first run loads the models and is slow.");
+    busy(true, "Writing the summary, then checking each statement. The first run loads the models and is slow.");
     resultBox.hidden = true;
     emptyState.hidden = true;
 
@@ -273,6 +278,7 @@
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "The analysis failed.");
+      state.article = text;
       renderResult(data, null);
       setStatus(data.history_error || "");
     } catch (error) {
@@ -284,7 +290,7 @@
     }
   });
 
-  // ---------- Render ----------
+  // ---------- Render: stage 1 (summary accuracy) ----------
   function gauge(score) {
     const radius = 40;
     const circumference = 2 * Math.PI * radius;
@@ -292,7 +298,7 @@
     const color = score >= 80 ? "#1f6448" : score >= 50 ? "#b87517" : "#a3342a";
     return `
       <div class="gauge">
-        <svg width="96" height="96" viewBox="0 0 96 96">
+        <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
           <circle cx="48" cy="48" r="${radius}" fill="none" stroke="#ebe5d8" stroke-width="7"/>
           <circle cx="48" cy="48" r="${radius}" fill="none" stroke="${color}" stroke-width="7"
                   stroke-linecap="round" stroke-dasharray="${filled.toFixed(1)} ${circumference.toFixed(1)}"/>
@@ -301,46 +307,66 @@
       </div>`;
   }
 
+  function stageHead(number, title, question, note) {
+    return `
+      <header class="stage-head">
+        <span class="stage-num">Stage ${number}</span>
+        <h2>${escapeHtml(title)}</h2>
+        <p class="stage-q">${escapeHtml(question)}</p>
+        ${note ? `<p class="stage-note">${escapeHtml(note)}</p>` : ""}
+      </header>`;
+  }
+
   function renderResult(data, recordId) {
     const trust = data.trust || { score: 0, reasons: [] };
     const label = trust.score >= 80 ? "High trust" : trust.score >= 50 ? "Medium trust" : "Low trust";
     const source = data.source_name || "Pasted text";
     const time = data.generated_at ? formatDate(data.generated_at) : "";
 
+    state.historyId = recordId || data.id || null;
+
     let html = `
-      <section class="result-card">
-        <div class="result-head">
-          <h2>Summary</h2>
-          <div class="result-actions">
-            <button class="btn-quiet" type="button" data-action="copy">Copy</button>
-            <button class="btn-quiet" type="button" data-action="download">Download</button>
+      <section class="stage stage-a">
+        ${stageHead(
+          "1",
+          "Summary Accuracy Verification",
+          "Does the generated summary correctly represent the supplied news article?",
+          "This stage compares the summary with your article only. It does not check whether the news is true."
+        )}
+        <section class="result-card">
+          <div class="result-head">
+            <h3>Generated summary</h3>
+            <div class="result-actions">
+              <button class="btn-quiet" type="button" data-action="copy">Copy</button>
+              <button class="btn-quiet" type="button" data-action="download">Download</button>
+            </div>
           </div>
-        </div>
-        <p class="summary-text">${escapeHtml(data.summary)}</p>
-        <div class="summary-meta">
-          <span class="chip">${escapeHtml(source)}</span>
-          ${time ? `<span class="chip">${escapeHtml(time)}</span>` : ""}
-          <span class="chip">Summary: ${escapeHtml(data.reading_time.summary.label)} read</span>
-          <span class="chip">Article: ${escapeHtml(data.reading_time.article.label)} read</span>
-          <span class="chip">${data.sentences.length} source sentences</span>
-        </div>
-      </section>
-
-      <section class="result-card">
-        <div class="result-head"><h2>Trust score</h2></div>
-        <div class="trust-row">
-          ${gauge(trust.score)}
-          <div class="trust-side">
-            <p class="trust-label">${label}</p>
-            <p class="trust-sub">Consistency with the supplied article. This is not a check that the news is true.</p>
+          <p class="summary-text">${escapeHtml(data.summary)}</p>
+          <div class="summary-meta">
+            <span class="chip">${escapeHtml(source)}</span>
+            ${time ? `<span class="chip">${escapeHtml(time)}</span>` : ""}
+            <span class="chip">Summary: ${escapeHtml(data.reading_time.summary.label)} read</span>
+            <span class="chip">Article: ${escapeHtml(data.reading_time.article.label)} read</span>
+            <span class="chip">${data.sentences.length} source sentences</span>
           </div>
-        </div>
-        <ul class="reasons">
-          ${(trust.reasons || []).map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}
-        </ul>
-      </section>
+          ${data.processing && data.processing.note ? `<p class="note">${escapeHtml(data.processing.note)}</p>` : ""}
+        </section>
 
-      <h2 class="section-title">Summary statements · ${data.claims.length} checked</h2>
+        <section class="result-card">
+          <div class="result-head"><h3>Summary trust score</h3></div>
+          <div class="trust-row">
+            ${gauge(trust.score)}
+            <div class="trust-side">
+              <p class="trust-label">${label}</p>
+              <p class="trust-sub">Summary accuracy against the supplied article. This is not a check that the news is true.</p>
+            </div>
+          </div>
+          <ul class="reasons">
+            ${(trust.reasons || []).map((reason) => `<li>${escapeHtml(reason)}</li>`).join("")}
+          </ul>
+        </section>
+
+        <h3 class="section-title">Summary statements · ${data.claims.length} checked</h3>
     `;
 
     data.claims.forEach((claim) => {
@@ -390,7 +416,7 @@
     if (data.missing_info && data.missing_info.length) {
       html += `
         <section class="result-card">
-          <div class="result-head"><h2>Facts left out</h2></div>
+          <div class="result-head"><h3>Facts left out</h3></div>
           <p class="trust-sub" style="margin-bottom:12px">These source sentences hold numbers, dates or names that are not close to any summary statement.</p>
       `;
       data.missing_info.forEach((item) => {
@@ -409,10 +435,46 @@
       html += `<p class="privacy">Saved to <button class="btn-quiet" type="button" data-action="history" style="padding:0;font-size:12px;color:#1c5a4d;text-decoration:underline">History</button>.</p>`;
     }
 
+    html += `
+      </section>
+
+      <section class="stage stage-b" id="stage-b">
+        ${stageHead(
+          "2",
+          "Independent News Fact Verification",
+          "Are the factual claims in the original news article supported by independent and credible external evidence?",
+          "This stage checks the article itself against outside sources. It is separate from the summary trust score."
+        )}
+        <div id="fact-body">
+          <div class="panel loading-line">
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Searching independent sources for the article's factual claims…</p>
+          </div>
+        </div>
+      </section>
+    `;
+
     resultBox.innerHTML = html;
     resultBox.hidden = false;
     emptyState.hidden = true;
 
+    wireResultActions(data, trust);
+
+    if (data.fact_check) {
+      window.NewsLensFacts.render(data.fact_check);
+    } else if (state.article.trim()) {
+      window.NewsLensFacts.run(state.article, state.historyId);
+    } else {
+      $("fact-body").innerHTML =
+        `<p class="note">Open the article again to run the fact check.</p>`;
+    }
+
+    if (window.innerWidth >= 940) {
+      resultBox.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+  }
+
+  function wireResultActions(data, trust) {
     const summary = data.summary;
     resultBox.querySelector('[data-action="copy"]').addEventListener("click", async (event) => {
       try {
@@ -425,11 +487,13 @@
     });
 
     resultBox.querySelector('[data-action="download"]').addEventListener("click", () => {
+      const fact = data.fact_check;
       const lines = [
-        "NewsLens AI — summary with source evidence",
+        "NewsLens AI — summary with source evidence and news fact check",
         "",
+        "STAGE 1 · SUMMARY ACCURACY VERIFICATION",
         "Summary: " + summary,
-        "Trust score: " + trust.score + "/100 (consistency with the supplied article)",
+        "Summary trust score: " + trust.score + "/100 (summary accuracy against the supplied article)",
         "",
         trust.reasons.map((reason) => "- " + reason).join("\n"),
         "",
@@ -441,19 +505,30 @@
             : "  evidence: none")
         ),
       ];
+      if (fact) {
+        lines.push("", "STAGE 2 · INDEPENDENT NEWS FACT VERIFICATION",
+          "Status counts: " + Object.entries(fact.summary).map(([key, value]) => key + " " + value).join(", "));
+        fact.claims.forEach((claim) => {
+          lines.push("", claim.id + " [" + claim.status_label + "] " + claim.text,
+            "  reason: " + claim.reason);
+          claim.evidence.forEach((item) => {
+            lines.push("  - " + item.relation + ": " + item.publisher +
+              (item.published_at ? " (" + item.published_at + ")" : "") +
+              " " + item.url);
+          });
+        });
+      }
       const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "newslens-summary.txt";
+      link.download = "newslens-result.txt";
       link.click();
       URL.revokeObjectURL(url);
     });
 
     const historyLink = resultBox.querySelector('[data-action="history"]');
     if (historyLink) historyLink.addEventListener("click", () => showView("history"));
-
-    resultBox.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
   // ---------- History ----------
@@ -504,6 +579,7 @@
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Could not open this summary.");
       showView("analyze");
+      state.article = "";
       article.value = "";
       article.dataset.source = data.source_name || "";
       updateCount();
@@ -550,7 +626,8 @@
     .then((response) => response.json())
     .then((data) => {
       modelsLine.textContent =
-        "Models: " + data.models.summarizer + " · " + data.models.embedding + " · " + data.models.nli;
+        "Models: " + data.models.summarizer + " · " + data.models.embedding + " · " + data.models.nli +
+        " · Search: " + ((data.fact_check && data.fact_check.providers) || []).join(", ");
     })
     .catch(() => {});
 })();
