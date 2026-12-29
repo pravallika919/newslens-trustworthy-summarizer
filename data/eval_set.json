@@ -1,0 +1,206 @@
+[
+  {
+    "title": "City launches free morning buses",
+    "reference_summary": "The Visakhapatnam city council approved a free morning bus service that starts on 1 March and runs from 6 am to 9 am on weekdays. The council set aside 40 crore rupees for the first year, and 120 buses will cover 18 routes. Private bus operators asked the council to review the plan because they fear lower ticket sales.",
+    "pairs": [
+      {
+        "premise": "The Visakhapatnam city council approved a free morning bus service on Tuesday after a long debate.",
+        "claim": "The city council approved a free morning bus service.",
+        "label": "supported"
+      },
+      {
+        "premise": "The service starts on 1 March and will run from 6 am to 9 am on all weekdays.",
+        "claim": "The service starts on 1 March and runs on weekdays from 6 am to 9 am.",
+        "label": "supported"
+      },
+      {
+        "premise": "The council set aside 40 crore rupees for the first year of the service.",
+        "claim": "The council set aside 40 crore rupees for the first year.",
+        "label": "supported"
+      },
+      {
+        "premise": "Officials said 120 buses will cover 18 routes across the city, including the busy routes from Gajuwaka to the old town.",
+        "claim": "120 buses will cover 18 routes in the city.",
+        "label": "supported"
+      },
+      {
+        "premise": "Mayor Ramesh Kumar said the plan aims to cut traffic during school hours and help daily workers who spend a large part of their pay on travel.",
+        "claim": "The mayor said the plan will cut traffic during school hours.",
+        "label": "supported"
+      },
+      {
+        "premise": "The service starts on 1 March and will run from 6 am to 9 am on all weekdays.",
+        "claim": "The free bus service will also run on Sundays.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "The council set aside 40 crore rupees for the first year of the service.",
+        "claim": "The council set aside 4 crore rupees for the first year.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "Private bus operators have asked the council to review the plan because they fear a large drop in ticket sales during the morning hours.",
+        "claim": "Private bus operators support the new plan.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "The transport department will place extra staff at major stops for the first two weeks.",
+        "claim": "The council will build a new bus station next year.",
+        "label": "neutral"
+      },
+      {
+        "premise": "The council will meet again in April to check the results and decide if the service should run all day.",
+        "claim": "The council will sell bus tickets on its website.",
+        "label": "neutral"
+      }
+    ]
+  },
+  {
+    "title": "Students build low-cost water filter",
+    "reference_summary": "Four engineering students from GITAM University won first prize at a national science fair for a water filter that costs 650 rupees to build. The filter uses sand, charcoal and a silver-coated mesh, needs no electricity and removed 99 percent of E. coli in lab tests. The team will test 50 filters in five villages from June, and it received a 2 lakh rupee grant.",
+    "pairs": [
+      {
+        "premise": "Four engineering students from GITAM University won first prize at a national science fair on Saturday for a water filter that costs only 650 rupees to build.",
+        "claim": "Four students won first prize for a water filter that costs 650 rupees.",
+        "label": "supported"
+      },
+      {
+        "premise": "The filter needs no electricity and uses sand, charcoal and a silver-coated mesh to remove dirt and bacteria.",
+        "claim": "The filter works without electricity.",
+        "label": "supported"
+      },
+      {
+        "premise": "In lab tests the filter removed 99 percent of E. coli from pond water in about twenty minutes.",
+        "claim": "The filter removed 99 percent of E. coli in lab tests.",
+        "label": "supported"
+      },
+      {
+        "premise": "The team will also receive a grant of 2 lakh rupees to build a small workshop on the university campus.",
+        "claim": "The team received a grant of 2 lakh rupees.",
+        "label": "supported"
+      },
+      {
+        "premise": "In lab tests the filter removed 99 percent of E. coli from pond water in about twenty minutes.",
+        "claim": "The filter removed 50 percent of E. coli.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "The team plans to test 50 filters in five villages starting in June, and local health workers will record the results.",
+        "claim": "The team plans to test 50 filters in five states.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "The fair judges selected their project from 240 entries, most of them from private engineering colleges.",
+        "claim": "The project was selected from 500 entries.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "The filter needs no electricity and uses sand, charcoal and a silver-coated mesh to remove dirt and bacteria.",
+        "claim": "The filter uses solar power to clean water.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "A professor from the university will guide the field tests.",
+        "claim": "The university will pay for the workshop.",
+        "label": "neutral"
+      }
+    ]
+  },
+  {
+    "title": "State plans new solar park in dry district",
+    "reference_summary": "The Andhra Pradesh government announced a solar park in Anantapur district on 2,500 acres of dry land, expected to produce 800 megawatts. The park will create around 3,000 jobs during construction and 400 permanent jobs, and the first phase should be ready by December 2027. Farmers who give up land will receive 12,000 rupees per acre each month for ten years, and some farmer groups said this is too low.",
+    "pairs": [
+      {
+        "premise": "The park will cover 2,500 acres of dry land and is expected to produce 800 megawatts of power when it is complete.",
+        "claim": "The park will produce 800 megawatts when it is complete.",
+        "label": "supported"
+      },
+      {
+        "premise": "Energy Minister Suresh Reddy said the project will create around 3,000 jobs during construction and about 400 permanent jobs after that.",
+        "claim": "About 3,000 people will work on the construction.",
+        "label": "supported"
+      },
+      {
+        "premise": "Farmers who give up land will receive a monthly payment of 12,000 rupees per acre for ten years, in addition to a one-time payment.",
+        "claim": "Farmers who give up land get 12,000 rupees per acre each month for ten years.",
+        "label": "supported"
+      },
+      {
+        "premise": "Environmental groups said the state must also study the effect on local bird populations before work begins.",
+        "claim": "Environmental groups want a study of the effect on birds.",
+        "label": "supported"
+      },
+      {
+        "premise": "The park will cover 2,500 acres of dry land and is expected to produce 800 megawatts of power when it is complete.",
+        "claim": "The park will produce 80 megawatts of power.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "The state will buy 60 percent of the power, and the rest will go to local industries at a fixed price.",
+        "claim": "The state will buy all the power from the park.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "The first phase should be ready by December 2027.",
+        "claim": "The first phase should be ready by December 2025.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "The Andhra Pradesh government announced a new solar park in Anantapur district on Wednesday.",
+        "claim": "The solar park will be built near the coast.",
+        "label": "neutral"
+      },
+      {
+        "premise": "Energy Minister Suresh Reddy said the project will create around 3,000 jobs during construction and about 400 permanent jobs after that.",
+        "claim": "The jobs will last for ten years.",
+        "label": "neutral"
+      }
+    ]
+  },
+  {
+    "title": "Museum reopens after two-year repair",
+    "reference_summary": "The Regional Museum in Vijayawada reopened on Monday after two years of repairs that cost 7.5 crore rupees. Workers repaired the roof, added drains and replaced 34 broken display cases. The museum holds more than 6,000 old coins and 40 stone sculptures, and entry is free for students.",
+    "pairs": [
+      {
+        "premise": "The Regional Museum in Vijayawada opened its doors again on Monday after two years of repairs.",
+        "claim": "The museum reopened after two years of repair.",
+        "label": "supported"
+      },
+      {
+        "premise": "Curator Lakshmi Devi said the museum will stay open from 10 am to 5 pm and entry is free for students.",
+        "claim": "Entry is free for students.",
+        "label": "supported"
+      },
+      {
+        "premise": "The repair work cost 7.5 crore rupees, and the state paid most of it.",
+        "claim": "The repair cost 7.5 crore rupees.",
+        "label": "supported"
+      },
+      {
+        "premise": "Workers repaired the roof, added new drains and replaced 34 broken display cases.",
+        "claim": "Workers replaced 34 broken display cases.",
+        "label": "supported"
+      },
+      {
+        "premise": "Curator Lakshmi Devi said the museum will stay open from 10 am to 5 pm and entry is free for students.",
+        "claim": "The museum is open from 9 am to 6 pm.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "The repair work cost 7.5 crore rupees, and the state paid most of it.",
+        "claim": "The museum paid the whole cost of the repair.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "The museum now holds more than 6,000 old coins and 40 stone sculptures from the Satavahana period, and a new lighting system protects the oldest items from strong light.",
+        "claim": "The museum holds 600 old coins.",
+        "label": "contradicted"
+      },
+      {
+        "premise": "The museum expects about 500 visitors on weekdays and more than 1,500 on Sundays.",
+        "claim": "The museum is the largest in the state.",
+        "label": "neutral"
+      }
+    ]
+  }
+]

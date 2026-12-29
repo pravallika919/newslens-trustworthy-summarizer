@@ -399,7 +399,7 @@ keytool -genkeypair -v -keystore newslens-release.jks \
   -alias newslens -keyalg RSA -keysize 2048 -validity 10000
 
 cd android
-gradle assembleRelease
+./gradlew assembleRelease
 
 # align and sign
 "$ANDROID_HOME/build-tools/34.0.0/zipalign" -f 4 \
@@ -455,6 +455,81 @@ analyze tests use the real models, so they are slow on the first run.
 `python test_pipeline.py` runs all four sample articles and prints a table for
 the project report.
 
+### Evaluation
+
+The Trust Score says how well one summary matches one article. It does not say
+how good the system is. `tools/evaluate.py` measures the system against fixed
+references, so the numbers can be compared and repeated:
+
+```bash
+pip install -r requirements-dev.txt
+python tools/evaluate.py
+```
+
+The script writes `docs/evaluation.md` and prints the same tables. The runs
+below use the four sample articles and 36 labelled claim pairs. The references
+were written by the team. ROUGE is computed by the `rouge-score` package
+(Google), not by our own code.
+
+**1. Summary quality — ROUGE against a human reference summary**
+
+| Article | ROUGE-1 F1 | ROUGE-2 F1 | ROUGE-L F1 | SBERT similarity |
+| --- | --- | --- | --- | --- |
+| City launches free morning buses | 50.4 | 30.1 | 40.0 | 0.587 |
+| Students build low-cost water filter | 58.9 | 39.4 | 41.9 | 0.614 |
+| State plans new solar park in dry district | 47.3 | 34.1 | 42.7 | 0.895 |
+| Museum reopens after two-year repair | 66.1 | 56.6 | 64.3 | 0.880 |
+| **Mean** | **55.7** | **40.1** | **47.2** | **0.744** |
+
+ROUGE-L F1 (mean 47.2) is the number to quote in the report. ROUGE-2 is lower
+because BART writes its own words. SBERT similarity is the cosine similarity
+between the generated summary and the reference, using the embedding model
+that the app already loads.
+
+**2. Claim checking — NLI model against 36 labelled pairs**
+
+| Label | Pairs | Precision | Recall | F1 |
+| --- | --- | --- | --- | --- |
+| Supported | 17 | 100.0 | 100.0 | 100.0 |
+| Contradicted | 13 | 91.7 | 84.6 | 88.0 |
+| Neutral | 6 | 71.4 | 83.3 | 76.9 |
+
+Accuracy 91.7 % (33 of 36 pairs correct). Macro F1 0.883. The prediction uses
+the same code and the same 0.50 confidence limit as the app, so these numbers
+apply to the product, not to a separate script.
+
+**3. End-to-end on the four samples**
+
+| Article | Trust Score | Claims | Supported | With evidence | Facts left out |
+| --- | --- | --- | --- | --- | --- |
+| City launches free morning buses | 100/100 | 3 | 3 | 3 | 5 |
+| Students build low-cost water filter | 100/100 | 4 | 4 | 4 | 4 |
+| State plans new solar park in dry district | 100/100 | 3 | 3 | 3 | 4 |
+| Museum reopens after two-year repair | 100/100 | 4 | 4 | 4 | 3 |
+
+All 14 claims in these four summaries were supported by a real article
+sentence. The sample articles are easy, so this is a check that the pipeline
+works, not proof of high accuracy on hard news. Read section 16 for the known
+failure cases.
+
+**What the 3 wrong pairs were:** all three are on the bus article, where the
+line between "says nothing" and "says the opposite" is thin.
+
+| Gold | Model said | Claim |
+| --- | --- | --- |
+| Contradicted | Neutral | The free bus service will also run on Sundays. |
+| Contradicted | Neutral | Private bus operators support the new plan. |
+| Neutral | Contradicted | The council will build a new bus station next year. |
+
+The model often reads a stated positive ("will run on weekdays") as no evidence
+against a stronger claim, and it reads a new plan as a contradiction. A false
+"contradicted" is the worse error, because it lowers the Trust Score. This is
+the main reason for the 0.50 confidence limit.
+
+**How to read these numbers:** the set is small (4 articles, 36 pairs). One
+wrong pair moves accuracy by about 3 points. Quote the tables together, with
+the set size, and do not call them a benchmark.
+
 ---
 
 ## 14. Security and data handling
@@ -476,16 +551,17 @@ the project report.
 
 ## 15. Originality and third-party licences
 
-The name **NewsLens AI**, the logo (drawn from simple shapes in
-`static/icons/logo.svg`, `tools/make_icons.py` and the Android vector), the
-colour system, the layouts and all source code in this repository were written
-for this project. No code, UI, logo or asset was copied from another product.
-The interface is a small original design, not a template.
+The name **NewsLens AI**, the logo (drawn from simple shapes by
+`tools/make_icons.py`), the colour system, the layouts and all source code in
+this repository were written for this project. No code, UI, logo or asset was
+copied from another product. The interface is a small original design, not a
+template.
 
 Third-party components:
 
 | Component | Licence |
 | --- | --- |
+| rouge-score (evaluation only) | Apache-2.0 |
 | FastAPI | MIT |
 | Uvicorn | BSD-3-Clause |
 | PyTorch | BSD-3-Clause |
@@ -502,7 +578,7 @@ Third-party components:
 | Model weights: nli-deberta-v3-small | MIT (per model card) |
 
 No copyrighted images, fonts or icons are included. All icons are drawn by the
-project. The web page uses system fonts.
+project script. The web page uses system fonts.
 
 **Note for legal review:** this project implements a published research
 pattern (summarise, then check with NLI). It does not copy a patented
@@ -516,7 +592,8 @@ use.
 
 - A fact split over two sentences can be labelled neutral, so a true statement
   can appear unsupported.
-- A small NLI model can misread unusual wording, negation or numbers.
+- A small NLI model can misread unusual wording, negation or numbers. In the
+evaluation, 3 of 36 labelled pairs were wrong; see section 13.
 - The missing-facts check uses cosine similarity and can miss a fact worded
   very differently.
 - Long articles are cut at the summarizer's input limit.
@@ -537,9 +614,12 @@ extract.py             PDF / DOCX / TXT text extraction
 database.py            SQLite history
 config.py              model names, thresholds, limits
 data/samples.json      four sample articles
-static/                web page, styles, script, manifest, logo
+data/eval_set.json     reference summaries and 36 labelled claim pairs
+docs/evaluation.md     evaluation results, written by the script
+static/                web page, styles, script, manifest, icons
 android/               native Android app (Kotlin, Compose)
 tests/test_app.py      API and pipeline tests
 test_pipeline.py       report table for the four samples
+tools/evaluate.py      ROUGE, claim-check and end-to-end numbers
 tools/make_icons.py    draws all icons
 ```
