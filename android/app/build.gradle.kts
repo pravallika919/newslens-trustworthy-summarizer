@@ -11,15 +11,16 @@ android {
         applicationId = "com.newslens.ai"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "2.0.0"
+        versionCode = 4
+        versionName = "3.0.1"
 
-        // The server the app talks to. Change it in the app under Settings,
+        // The server the app talks to. It is empty on purpose: a preview link does not
+        // work on a phone. Set the public server address in the app under Settings,
         // or change this default and rebuild.
         buildConfigField(
             "String",
             "DEFAULT_SERVER",
-            "\"https://pv-4f9b2ab7b48d-a37l-5e1a2121-39d7-4d38-a09b-55e82e7f4feb.freebuff.site\""
+            "\"\""
         )
     }
 
